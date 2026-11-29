@@ -324,13 +324,24 @@ void AudioService::AudioInputTask() {
 }
 
 void AudioService::AudioOutputTask() {
+    bool is_buffering = true;
     while (true) {
         std::unique_lock<std::mutex> lock(audio_queue_mutex_);
+        if (audio_playback_queue_.empty()) {
+            is_buffering = true;
+        }
+        if (is_buffering && !service_stopped_.load()) {
+            audio_queue_cv_.wait_for(lock, std::chrono::milliseconds(350), [this]() {
+                return audio_playback_queue_.size() >= 6 || service_stopped_.load();
+            });
+            is_buffering = false;
+        }
         audio_queue_cv_.wait(
             lock, [this]() { return !audio_playback_queue_.empty() || service_stopped_.load(); });
         if (service_stopped_.load()) {
             break;
         }
+
 
         auto task = std::move(audio_playback_queue_.front());
         audio_playback_queue_.pop_front();
