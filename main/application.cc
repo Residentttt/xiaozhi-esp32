@@ -532,9 +532,7 @@ void Application::CheckNewVersion() {
         if (ota_->HasNewVersion()) {
             ESP_LOGI(TAG, "OTA firmware upgrade skipped (custom build)");
            }
-            // If upgrade failed, continue to normal operation
-        }
-
+            
         // No new version, mark the current version as valid
         ota_->MarkCurrentVersionValid();
         if (!ota_->HasActivationCode() && !ota_->HasActivationChallenge()) {
