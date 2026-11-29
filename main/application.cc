@@ -481,7 +481,7 @@ void Application::CheckAssetsVersion() {
 void Application::CheckNewVersion() {
     const int MAX_RETRY = 10;
     int retry_count = 0;
-    int retry_delay = 10;  // Initial retry delay in seconds
+    int retry_delay = 2;  // Initial retry delay in seconds
 
     auto& board = Board::GetInstance();
     while (true) {
@@ -530,9 +530,8 @@ void Application::CheckNewVersion() {
         retry_delay = 10;  // Reset retry delay
 
         if (ota_->HasNewVersion()) {
-            if (UpgradeFirmware(ota_->GetFirmwareUrl(), ota_->GetFirmwareVersion())) {
-                return;  // This line will never be reached after reboot
-            }
+            ESP_LOGI(TAG, "OTA firmware upgrade skipped (custom build)");
+           }
             // If upgrade failed, continue to normal operation
         }
 
